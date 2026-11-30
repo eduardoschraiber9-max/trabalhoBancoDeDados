@@ -30,7 +30,7 @@
                     <Font name="System Bold" size="18.0" />
                 </font>
             </Label>
-            <Label style="-fx-text-fill: #64748b; -fx-font-size: 12px;" text="Gerencie as agências financiadoras e os contratos de fomento dos projetos de pesquisa (Seções 8, 9.6 e 9.7 do PDF)." />
+            <Label style="-fx-text-fill: #64748b; -fx-font-size: 12px;" text="Gerencie as agências financiadoras e os contratos de fomento dos projetos de pesquisa." />
             <Label fx:id="lblAvisoPerfil" style="-fx-text-fill: #b45309; -fx-background-color: #fef3c7; -fx-padding: 4px 8px; -fx-background-radius: 4px; -fx-font-weight: bold; -fx-font-size: 11px;" text="Aviso de perfil" visible="false" />
         </VBox>
 
@@ -85,7 +85,7 @@
 
                     <!-- Table View Contratos -->
                     <VBox spacing="6.0" VBox.vgrow="ALWAYS">
-                        <Label style="-fx-font-weight: bold; -fx-text-fill: #1e293b; -fx-font-size: 14px;" text="Contratos Registrados (Tabela 'contrato'):" />
+                        <Label style="-fx-font-weight: bold; -fx-text-fill: #1e293b; -fx-font-size: 14px;" text="Contratos Registrados:" />
                         <TableView fx:id="tabelaContratos" minHeight="180.0" prefHeight="220.0" style="-fx-background-radius: 6px; -fx-border-color: #e2e8f0; -fx-border-radius: 6px;" VBox.vgrow="ALWAYS">
                             <columns>
                                 <TableColumn fx:id="colProjeto" prefWidth="180.0" text="Projeto" />
@@ -137,7 +137,7 @@
 
                     <!-- Table View Agências -->
                     <VBox spacing="6.0" VBox.vgrow="ALWAYS">
-                        <Label style="-fx-font-weight: bold; -fx-text-fill: #1e293b; -fx-font-size: 14px;" text="Agências Cadastradas (Tabela 'agencia'):" />
+                        <Label style="-fx-font-weight: bold; -fx-text-fill: #1e293b; -fx-font-size: 14px;" text="Agências Cadastradas:" />
                         <TableView fx:id="tabelaAgencias" minHeight="180.0" prefHeight="220.0" style="-fx-background-radius: 6px; -fx-border-color: #e2e8f0; -fx-border-radius: 6px;" VBox.vgrow="ALWAYS">
                             <columns>
                                 <TableColumn fx:id="colAgenciaCnpj" prefWidth="150.0" text="CNPJ" />

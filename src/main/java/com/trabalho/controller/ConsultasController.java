@@ -11,10 +11,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Controlador para UC06 (Consultar Informacoes) e Requisito RF-05.
- * Permite aos Coordenadores e Gestores Administrativos realizar buscas e consultas estruturadas.
- */
+
 public class ConsultasController {
 
     // TabPane de Consultas
@@ -128,9 +125,6 @@ public class ConsultasController {
         colFinFim.setCellValueFactory(new PropertyValueFactory<>("vigencia"));
     }
 
-    // ==========================================
-    // CONSULTA 1: Projetos por Docente
-    // ==========================================
     @FXML
     public void filtrarProjetosPorDocente() {
         Coordenador coord = cbFiltroDocente.getValue();
@@ -143,7 +137,7 @@ public class ConsultasController {
         tabelaProjetosDocente.setItems(FXCollections.observableArrayList(resultados));
 
         if (resultados.isEmpty()) {
-            lblResultadoProjetos.setText("Aviso: Não há registros correspondentes aos critérios de busca (Exceção 3a).");
+            lblResultadoProjetos.setText("Aviso: Não há registros correspondentes aos critérios de busca.");
             lblResultadoProjetos.setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold;");
         } else {
             lblResultadoProjetos.setText(resultados.size() + " projeto(s) encontrado(s) para o docente " + coord.getNome() + ".");
@@ -159,9 +153,6 @@ public class ConsultasController {
         lblResultadoProjetos.setStyle("-fx-text-fill: #64748b;");
     }
 
-    // ==========================================
-    // CONSULTA 2: Participantes por Projeto
-    // ==========================================
     @FXML
     public void filtrarParticipantesPorProjeto() {
         Projeto proj = cbFiltroProjetoParticipantes.getValue();
@@ -174,7 +165,7 @@ public class ConsultasController {
         tabelaParticipantesProjeto.setItems(FXCollections.observableArrayList(resultados));
 
         if (resultados.isEmpty()) {
-            lblResultadoParticipantes.setText("Aviso: Nenhum participante vinculado a este projeto (Exceção 3a).");
+            lblResultadoParticipantes.setText("Aviso: Nenhum participante vinculado a este projeto.");
             lblResultadoParticipantes.setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold;");
         } else {
             lblResultadoParticipantes.setText(resultados.size() + " participante(s) vinculado(s) ao projeto selecionado.");
@@ -190,9 +181,7 @@ public class ConsultasController {
         lblResultadoParticipantes.setStyle("-fx-text-fill: #64748b;");
     }
 
-    // ==========================================
-    // CONSULTA 3: Producoes por Projeto
-    // ==========================================
+
     @FXML
     public void filtrarProducoesPorProjeto() {
         Projeto proj = cbFiltroProjetoProducoes.getValue();
@@ -205,7 +194,7 @@ public class ConsultasController {
         tabelaProducoesProjeto.setItems(FXCollections.observableArrayList(resultados));
 
         if (resultados.isEmpty()) {
-            lblResultadoProducoes.setText("Aviso: Nenhuma produção científica registrada para este projeto (Exceção 3a).");
+            lblResultadoProducoes.setText("Aviso: Nenhuma produção científica registrada para este projeto.");
             lblResultadoProducoes.setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold;");
         } else {
             lblResultadoProducoes.setText(resultados.size() + " produção(ões) encontrada(s) para este projeto.");
@@ -221,9 +210,6 @@ public class ConsultasController {
         lblResultadoProducoes.setStyle("-fx-text-fill: #64748b;");
     }
 
-    // ==========================================
-    // CONSULTA 4: Contratos de Fomento por Projeto
-    // ==========================================
     @FXML
     public void filtrarFinanciamentoPorProjeto() {
         Projeto proj = cbFiltroProjetoFinanciamento.getValue();
@@ -239,7 +225,7 @@ public class ConsultasController {
             lblResultadoFinanciamento.setText(contratos.size() + " contrato(s) de fomento localizado(s) para este projeto.");
             lblResultadoFinanciamento.setStyle("-fx-text-fill: #16a34a; -fx-font-weight: bold;");
         } else {
-            lblResultadoFinanciamento.setText("Aviso: Este projeto não possui suporte financeiro registrado (Exceção 3a).");
+            lblResultadoFinanciamento.setText("Aviso: Este projeto não possui suporte financeiro registrado. ");
             lblResultadoFinanciamento.setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold;");
         }
     }

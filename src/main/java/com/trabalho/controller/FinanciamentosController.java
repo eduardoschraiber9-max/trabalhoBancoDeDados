@@ -336,7 +336,7 @@ public class FinanciamentosController {
         }
 
         if (dpDataInicio.getValue() == null || dpVigencia.getValue() == null) {
-            exibirMensagem(Alert.AlertType.ERROR, "Erro de Validação (RN-06)",
+            exibirMensagem(Alert.AlertType.ERROR, "Erro de Validação",
                     "As datas de início e término da vigência são estritamente obrigatórias.");
             return false;
         }
@@ -349,9 +349,6 @@ public class FinanciamentosController {
         return true;
     }
 
-    // ==========================================
-    // OPERAÇÕES DE AGÊNCIA (Seção 8 e 9.7)
-    // ==========================================
 
     private void selecionarAgencia(Agencia a) {
         agenciaSelecionada = a;
