@@ -56,16 +56,16 @@ public class ConsultasController {
     @FXML private TableColumn<Producao, String> colProdAutores;
     @FXML private Label lblResultadoProducoes;
 
-    // --- ABA 4: Financiamento por Projeto ---
+    // --- ABA 4: Contratos de Fomento por Projeto ---
     @FXML private ComboBox<Projeto> cbFiltroProjetoFinanciamento;
-    @FXML private TableView<Financiamento> tabelaFinanciamentoProjeto;
-    @FXML private TableColumn<Financiamento, String> colFinProjeto;
-    @FXML private TableColumn<Financiamento, String> colFinAgencia;
-    @FXML private TableColumn<Financiamento, String> colFinTipo;
-    @FXML private TableColumn<Financiamento, String> colFinValor;
-    @FXML private TableColumn<Financiamento, String> colFinSituacao;
-    @FXML private TableColumn<Financiamento, LocalDate> colFinInicio;
-    @FXML private TableColumn<Financiamento, LocalDate> colFinFim;
+    @FXML private TableView<Contrato> tabelaFinanciamentoProjeto;
+    @FXML private TableColumn<Contrato, String> colFinProjeto;
+    @FXML private TableColumn<Contrato, String> colFinAgencia;
+    @FXML private TableColumn<Contrato, String> colFinTipo;
+    @FXML private TableColumn<Contrato, String> colFinValor;
+    @FXML private TableColumn<Contrato, String> colFinSituacao;
+    @FXML private TableColumn<Contrato, LocalDate> colFinInicio;
+    @FXML private TableColumn<Contrato, LocalDate> colFinFim;
     @FXML private Label lblResultadoFinanciamento;
 
     @FXML
@@ -120,12 +120,12 @@ public class ConsultasController {
 
     private void configurarTabelaFinanciamentos() {
         colFinProjeto.setCellValueFactory(new PropertyValueFactory<>("tituloProjeto"));
-        colFinAgencia.setCellValueFactory(new PropertyValueFactory<>("agencia"));
-        colFinTipo.setCellValueFactory(new PropertyValueFactory<>("tipoFomento"));
+        colFinAgencia.setCellValueFactory(new PropertyValueFactory<>("nomeAgencia"));
+        colFinTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
         colFinValor.setCellValueFactory(new PropertyValueFactory<>("valorTotal"));
         colFinSituacao.setCellValueFactory(new PropertyValueFactory<>("situacao"));
         colFinInicio.setCellValueFactory(new PropertyValueFactory<>("dataInicio"));
-        colFinFim.setCellValueFactory(new PropertyValueFactory<>("dataFim"));
+        colFinFim.setCellValueFactory(new PropertyValueFactory<>("vigencia"));
     }
 
     // ==========================================
@@ -222,7 +222,7 @@ public class ConsultasController {
     }
 
     // ==========================================
-    // CONSULTA 4: Financiamentos por Projeto
+    // CONSULTA 4: Contratos de Fomento por Projeto
     // ==========================================
     @FXML
     public void filtrarFinanciamentoPorProjeto() {
@@ -232,15 +232,13 @@ public class ConsultasController {
             return;
         }
 
-        Financiamento fin = DadosService.getInstance().consultarFinanciamentoPorProjeto(proj.getIdProjeto());
-        ObservableList<Financiamento> lista = FXCollections.observableArrayList();
-        if (fin != null) {
-            lista.add(fin);
-            tabelaFinanciamentoProjeto.setItems(lista);
-            lblResultadoFinanciamento.setText("Contrato de financiamento localizado (Situação: " + fin.getSituacao() + ").");
+        List<Contrato> contratos = DadosService.getInstance().consultarContratosPorProjeto(proj.getIdProjeto());
+        tabelaFinanciamentoProjeto.setItems(FXCollections.observableArrayList(contratos));
+
+        if (!contratos.isEmpty()) {
+            lblResultadoFinanciamento.setText(contratos.size() + " contrato(s) de fomento localizado(s) para este projeto.");
             lblResultadoFinanciamento.setStyle("-fx-text-fill: #16a34a; -fx-font-weight: bold;");
         } else {
-            tabelaFinanciamentoProjeto.setItems(lista);
             lblResultadoFinanciamento.setText("Aviso: Este projeto não possui suporte financeiro registrado (Exceção 3a).");
             lblResultadoFinanciamento.setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold;");
         }
@@ -249,8 +247,8 @@ public class ConsultasController {
     @FXML
     public void consultarTodosFinanciamentos() {
         cbFiltroProjetoFinanciamento.setValue(null);
-        tabelaFinanciamentoProjeto.setItems(DadosService.getInstance().getFinanciamentos());
-        lblResultadoFinanciamento.setText("Exibindo todos os " + DadosService.getInstance().getFinanciamentos().size() + " registros de financiamento.");
+        tabelaFinanciamentoProjeto.setItems(DadosService.getInstance().getContratos());
+        lblResultadoFinanciamento.setText("Exibindo todos os " + DadosService.getInstance().getContratos().size() + " contratos cadastrados.");
         lblResultadoFinanciamento.setStyle("-fx-text-fill: #64748b;");
     }
 }

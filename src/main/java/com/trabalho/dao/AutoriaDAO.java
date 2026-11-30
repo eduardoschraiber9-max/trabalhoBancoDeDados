@@ -28,7 +28,8 @@ public class AutoriaDAO {
         try (Connection conn = ConexaoBanco.conectar();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
-            while (rs.next()) lista.add(mapear(rs));
+            while (rs.next()) 
+                lista.add(mapear(rs));
         }
         return lista;
     }

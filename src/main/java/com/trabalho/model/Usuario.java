@@ -58,10 +58,18 @@ public class Usuario {
     }
 
     /**
-     * Retorna os dados dos financiamentos registrados em um projeto.
+     * Retorna a lista de contratos de financiamento registrados em um projeto.
+     * Conforme Modelo de Classes (Seção 8 e 9.6).
      */
-    public Financiamento consultarFinanciamentos(int idProjeto) {
-        return DadosService.getInstance().consultarFinanciamentoPorProjeto(idProjeto);
+    public List<Contrato> consultarFinanciamentos(int idProjeto) {
+        return DadosService.getInstance().consultarContratosPorProjeto(idProjeto);
+    }
+
+    /**
+     * Retorna a lista de contratos de financiamento registrados em um projeto.
+     */
+    public List<Contrato> consultarContratos(int idProjeto) {
+        return DadosService.getInstance().consultarContratosPorProjeto(idProjeto);
     }
 
     public String getCpf() {

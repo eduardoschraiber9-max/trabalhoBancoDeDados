@@ -121,8 +121,8 @@
                 </VBox>
             </Tab>
 
-            <!-- ABA 4: Informacoes sobre os financiamentos cadastrados -->
-            <Tab text=" Financiamentos por Projeto  ">
+            <!-- ABA 4: Informacoes sobre os contratos de fomento cadastrados -->
+            <Tab text=" Contratos de Fomento por Projeto  ">
                 <VBox spacing="12.0">
                     <padding>
                         <Insets bottom="14.0" left="14.0" right="14.0" top="14.0" />

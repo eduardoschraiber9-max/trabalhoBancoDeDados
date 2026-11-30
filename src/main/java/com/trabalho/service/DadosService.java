@@ -1,16 +1,18 @@
 package com.trabalho.service;
 
+import com.trabalho.dao.AgenciaDAO;
 import com.trabalho.dao.AutoriaDAO;
 import com.trabalho.dao.CoordenadorDAO;
-import com.trabalho.dao.FinanciamentoDAO;
+import com.trabalho.dao.ContratoDAO;
 import com.trabalho.dao.HistoricoProjDAO;
 import com.trabalho.dao.ParticipanteDAO;
 import com.trabalho.dao.ProducaoDAO;
 import com.trabalho.dao.ProjetoDAO;
 import com.trabalho.dao.UsuarioDAO;
+import com.trabalho.model.Agencia;
 import com.trabalho.model.Autoria;
 import com.trabalho.model.Coordenador;
-import com.trabalho.model.Financiamento;
+import com.trabalho.model.Contrato;
 import com.trabalho.model.HistoricoProj;
 import com.trabalho.model.Participante;
 import com.trabalho.model.Producao;
@@ -33,7 +35,8 @@ public class DadosService {
     private final ParticipanteDAO participanteDAO = new ParticipanteDAO();
     private final ProjetoDAO projetoDAO = new ProjetoDAO();
     private final HistoricoProjDAO historicoDAO = new HistoricoProjDAO();
-    private final FinanciamentoDAO financiamentoDAO = new FinanciamentoDAO();
+    private final AgenciaDAO agenciaDAO = new AgenciaDAO();
+    private final ContratoDAO contratoDAO = new ContratoDAO();
     private final ProducaoDAO producaoDAO = new ProducaoDAO();
     private final AutoriaDAO autoriaDAO = new AutoriaDAO();
 
@@ -43,7 +46,8 @@ public class DadosService {
     private final ObservableList<Participante> participantes = FXCollections.observableArrayList();
     private final ObservableList<Projeto> projetos = FXCollections.observableArrayList();
     private final ObservableList<HistoricoProj> historicoProjetos = FXCollections.observableArrayList();
-    private final ObservableList<Financiamento> financiamentos = FXCollections.observableArrayList();
+    private final ObservableList<Agencia> agencias = FXCollections.observableArrayList();
+    private final ObservableList<Contrato> contratos = FXCollections.observableArrayList();
     private final ObservableList<Producao> producoes = FXCollections.observableArrayList();
     private final ObservableList<Autoria> autorias = FXCollections.observableArrayList();
 
@@ -74,7 +78,8 @@ public class DadosService {
         participantes.setAll(participanteDAO.listarTodos());
         projetos.setAll(projetoDAO.listarTodos());
         historicoProjetos.setAll(historicoDAO.listarTodos());
-        financiamentos.setAll(financiamentoDAO.listarTodos());
+        agencias.setAll(agenciaDAO.listarTodas());
+        contratos.setAll(contratoDAO.listarTodos());
         producoes.setAll(producaoDAO.listarTodos());
         autorias.setAll(autoriaDAO.listarTodos());
         erroInicializacao = null;
@@ -109,7 +114,7 @@ public class DadosService {
     public ObservableList<Projeto> getProjetos() { return projetos; }
     public ObservableList<Participante> getParticipantes() { return participantes; }
     public ObservableList<HistoricoProj> getHistoricoProjetos() { return historicoProjetos; }
-    public ObservableList<Financiamento> getFinanciamentos() { return financiamentos; }
+
     public ObservableList<Producao> getProducoes() { return producoes; }
     public ObservableList<Autoria> getAutorias() { return autorias; }
     public ObservableList<Coordenador> getCoordenadores() { return coordenadores; }
@@ -186,27 +191,87 @@ public class DadosService {
         } catch (SQLException e) { throw erroBanco(e); }
     }
 
-    public ObservableList<Financiamento> getFinanciamentosDisponiveis() { return financiamentos; }
+    public ObservableList<Agencia> getAgencias() { return agencias; }
+    public ObservableList<Contrato> getContratos() { return contratos; }
 
-    public Financiamento buscarFinanciamentoPorProjeto(int idProjeto) {
-        return financiamentos.stream().filter(f -> f.getIdProjeto() == idProjeto).findFirst().orElse(null);
-    }
-
-    public boolean salvarFinanciamento(Financiamento financiamento) {
+    public boolean salvarAgencia(Agencia agencia) {
+        if (agencia == null || agencia.getCnpjAgencia() == null || agencia.getCnpjAgencia().trim().isEmpty()) {
+            throw new IllegalArgumentException("O CNPJ da agência é obrigatório.");
+        }
+        if (agencia.getNome() == null || agencia.getNome().trim().isEmpty()) {
+            throw new IllegalArgumentException("O nome da agência é obrigatório.");
+        }
         try {
-            boolean existe = financiamentoDAO.buscarPorProjeto(financiamento.getIdProjeto()).isPresent();
-            boolean sucesso = existe ? financiamentoDAO.atualizar(financiamento) : financiamentoDAO.inserir(financiamento);
-            if (sucesso) substituirOuAdicionar(financiamentos, financiamento, f -> f.getIdProjeto() == financiamento.getIdProjeto());
+            boolean existe = agenciaDAO.buscarPorCnpj(agencia.getCnpjAgencia()).isPresent();
+            boolean sucesso = existe ? agenciaDAO.atualizar(agencia) : agenciaDAO.inserir(agencia);
+            if (sucesso) substituirOuAdicionar(agencias, agencia, a -> a.getCnpjAgencia().equals(agencia.getCnpjAgencia()));
             return sucesso;
         } catch (SQLException e) { throw erroBanco(e); }
     }
 
-    public boolean deletarFinanciamento(int idProjeto) {
+    public Agencia buscarAgenciaPorCnpj(String cnpj) {
+        if (cnpj == null) return null;
+        String limpo = cnpj.replaceAll("\\D", "");
+        Agencia cache = agencias.stream().filter(a -> a.getCnpjAgencia().replaceAll("\\D", "").equals(limpo)).findFirst().orElse(null);
+        if (cache != null) return cache;
         try {
-            boolean sucesso = financiamentoDAO.deletar(idProjeto);
-            if (sucesso) financiamentos.removeIf(f -> f.getIdProjeto() == idProjeto);
+            return agenciaDAO.buscarPorCnpj(limpo).orElse(null);
+        } catch (SQLException e) { throw erroBanco(e); }
+    }
+
+    public boolean deletarAgencia(String cnpj) {
+        try {
+            boolean sucesso = agenciaDAO.deletar(cnpj);
+            if (sucesso) agencias.removeIf(a -> a.getCnpjAgencia().equals(cnpj));
             return sucesso;
         } catch (SQLException e) { throw erroBanco(e); }
+    }
+
+    /**
+     * Regra de negócio: É obrigatório cadastrar previamente a Agência Financiadora
+     * na tabela 'agencia' antes de registrar um contrato associado.
+     */
+    public boolean salvarContrato(Contrato contrato) {
+        if (contrato == null) {
+            throw new IllegalArgumentException("Contrato não pode ser nulo.");
+        }
+        String cnpj = contrato.getCnpjAgencia();
+        if (cnpj == null || cnpj.trim().isEmpty()) {
+            throw new IllegalStateException("Para cadastrar um contrato, é obrigatório selecionar uma agência financiadora previamente cadastrada.");
+        }
+
+        // Validação estrita: a agência precisa existir previamente no banco (tabela agencia)
+        Agencia agenciaExistente = buscarAgenciaPorCnpj(cnpj);
+        if (agenciaExistente == null) {
+            throw new IllegalStateException("A agência financiadora selecionada (CNPJ: " + cnpj + ") não está cadastrada na tabela 'agencia'. Cadastre a agência antes de registrar o contrato.");
+        }
+
+        try {
+            boolean existe = contrato.getIdContrato() > 0 && contratoDAO.buscarPorId(contrato.getIdContrato()).isPresent();
+            boolean sucesso = existe ? contratoDAO.atualizar(contrato) : contratoDAO.inserir(contrato);
+            if (sucesso) substituirOuAdicionar(contratos, contrato, c -> c.getIdContrato() == contrato.getIdContrato());
+            return sucesso;
+        } catch (SQLException e) { throw erroBanco(e); }
+    }
+
+    public boolean deletarContrato(int idContrato) {
+        try {
+            boolean sucesso = contratoDAO.deletar(idContrato);
+            if (sucesso) contratos.removeIf(c -> c.getIdContrato() == idContrato);
+            return sucesso;
+        } catch (SQLException e) { throw erroBanco(e); }
+    }
+
+    public Contrato buscarContratoPorId(int idContrato) {
+        return contratos.stream().filter(c -> c.getIdContrato() == idContrato).findFirst().orElse(null);
+    }
+
+    public Contrato buscarContratoPorProjeto(int idProjeto) {
+        return contratos.stream().filter(c -> c.getIdProjeto() == idProjeto).findFirst().orElse(null);
+    }
+
+    public List<Contrato> consultarContratosPorProjeto(int idProjeto) {
+        return contratos.stream().filter(c -> c.getIdProjeto() == idProjeto).collect(Collectors.toList());
     }
 
     public int gerarProximoIdProducao() {
@@ -305,8 +370,8 @@ public class DadosService {
         return producoes.stream().filter(p -> p.getIdProjeto() == idProjeto).collect(Collectors.toList());
     }
 
-    public Financiamento consultarFinanciamentoPorProjeto(int idProjeto) {
-        return buscarFinanciamentoPorProjeto(idProjeto);
+    public Contrato consultarContratoPorProjeto(int idProjeto) {
+        return buscarContratoPorProjeto(idProjeto);
     }
 
     public String buscarNomeCoordenador(String cpfOuNome) {

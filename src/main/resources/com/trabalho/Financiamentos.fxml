@@ -6,6 +6,8 @@
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
@@ -23,69 +25,133 @@
 
         <!-- Header -->
         <VBox spacing="3.0">
-            <Label style="-fx-text-fill: #0f172a;" text="Suporte Financeiro de Projetos">
+            <Label style="-fx-text-fill: #0f172a;" text="Suporte Financeiro: Agências &amp; Contratos">
                 <font>
                     <Font name="System Bold" size="18.0" />
                 </font>
             </Label>
-            <Label style="-fx-text-fill: #64748b; -fx-font-size: 12px;" text="Registre e acompanhe contratos de financiamento. Um projeto pode possuir no máximo 1 financiamento associado (RN-06, RN-07, RN-09)." />
+            <Label style="-fx-text-fill: #64748b; -fx-font-size: 12px;" text="Gerencie as agências financiadoras e os contratos de fomento dos projetos de pesquisa (Seções 8, 9.6 e 9.7 do PDF)." />
             <Label fx:id="lblAvisoPerfil" style="-fx-text-fill: #b45309; -fx-background-color: #fef3c7; -fx-padding: 4px 8px; -fx-background-radius: 4px; -fx-font-weight: bold; -fx-font-size: 11px;" text="Aviso de perfil" visible="false" />
         </VBox>
 
-        <!-- Form Grid -->
-        <GridPane hgap="12.0" style="-fx-background-color: #f8fafc; -fx-padding: 14px; -fx-background-radius: 8px; -fx-border-color: #e2e8f0; -fx-border-radius: 8px;" vgap="10.0">
-            <columnConstraints>
-                <ColumnConstraints halignment="RIGHT" minWidth="150.0" />
-                <ColumnConstraints hgrow="ALWAYS" minWidth="260.0" />
-            </columnConstraints>
+        <TabPane fx:id="tabPaneFinanciamento" minHeight="520.0" style="-fx-background-color: #ffffff; -fx-border-color: #e2e8f0; -fx-border-radius: 6px;" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
 
-            <Label style="-fx-font-weight: bold; -fx-text-fill: #0284c7;" text="Projeto de Pesquisa:* " GridPane.columnIndex="0" GridPane.rowIndex="0" />
-            <ComboBox fx:id="cbProjeto" maxWidth="1.7976931348623157E308" promptText="Selecione o projeto" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+            <!-- ABA 1: CONTRATOS DE FOMENTO -->
+            <Tab fx:id="tabContratos" text=" Contratos de Fomento ">
+                <VBox spacing="14.0">
+                    <padding>
+                        <Insets bottom="14.0" left="14.0" right="14.0" top="14.0" />
+                    </padding>
 
-            <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Situação do Contrato:* " GridPane.columnIndex="0" GridPane.rowIndex="1" />
-            <ComboBox fx:id="cbSituacao" maxWidth="1.7976931348623157E308" promptText="Ativo ou Inativo" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    <!-- Form Grid Contrato -->
+                    <GridPane hgap="12.0" style="-fx-background-color: #f8fafc; -fx-padding: 14px; -fx-background-radius: 8px; -fx-border-color: #e2e8f0; -fx-border-radius: 8px;" vgap="10.0">
+                        <columnConstraints>
+                            <ColumnConstraints halignment="RIGHT" minWidth="160.0" />
+                            <ColumnConstraints hgrow="ALWAYS" minWidth="260.0" />
+                        </columnConstraints>
 
-            <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Agência Financiadora:* " GridPane.columnIndex="0" GridPane.rowIndex="2" />
-            <TextField fx:id="txtAgencia" promptText="Ex: CNPq, FAPES, CAPES, FINEP" style="-fx-background-radius: 4px;" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <Label style="-fx-font-weight: bold; -fx-text-fill: #0284c7;" text="Projeto de Pesquisa:* " GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                        <ComboBox fx:id="cbProjeto" maxWidth="1.7976931348623157E308" promptText="Selecione o projeto" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
-            <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Tipo de Fomento:* " GridPane.columnIndex="0" GridPane.rowIndex="3" />
-            <ComboBox fx:id="cbTipoFomento" maxWidth="1.7976931348623157E308" promptText="Selecione a modalidade de fomento" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                        <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Agência Financiadora:* " GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                        <HBox alignment="CENTER_LEFT" spacing="8.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                            <ComboBox fx:id="cbAgencia" maxWidth="1.7976931348623157E308" promptText="Selecione uma agência pré-cadastrada" HBox.hgrow="ALWAYS" />
+                            <Button mnemonicParsing="false" onAction="#irParaCadastroAgencia" style="-fx-background-color: #0284c7; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 4px; -fx-cursor: hand;" text="+ Nova Agência" />
+                        </HBox>
 
-            <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Valor Total (R$):* " GridPane.columnIndex="0" GridPane.rowIndex="4" />
-            <TextField fx:id="txtValorTotal" promptText="Ex: 150.000,00" style="-fx-background-radius: 4px;" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                        <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Situação do Contrato:* " GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                        <ComboBox fx:id="cbSituacao" maxWidth="1.7976931348623157E308" promptText="Ativo ou Inativo" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-            <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Vigência - Início:* " GridPane.columnIndex="0" GridPane.rowIndex="5" />
-            <DatePicker fx:id="dpDataInicio" maxWidth="1.7976931348623157E308" promptText="Data de início" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                        <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Tipo de Fomento:* " GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                        <ComboBox fx:id="cbTipoFomento" maxWidth="1.7976931348623157E308" promptText="Selecione a modalidade de fomento" GridPane.columnIndex="1" GridPane.rowIndex="3" />
 
-            <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Vigência - Término:* " GridPane.columnIndex="0" GridPane.rowIndex="6" />
-            <DatePicker fx:id="dpDataFim" maxWidth="1.7976931348623157E308" promptText="Data de término" GridPane.columnIndex="1" GridPane.rowIndex="6" />
-        </GridPane>
+                        <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Valor Total (R$):* " GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                        <TextField fx:id="txtValorTotal" promptText="Ex: 150000.00" style="-fx-background-radius: 4px;" GridPane.columnIndex="1" GridPane.rowIndex="4" />
 
-        <!-- Actions -->
-        <HBox alignment="CENTER_LEFT" spacing="10.0">
-            <Button fx:id="btnSalvar" mnemonicParsing="false" onAction="#salvar" prefHeight="34.0" prefWidth="160.0" style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-cursor: hand;" text="Salvar Financiamento" />
-            <Button fx:id="btnAtualizar" mnemonicParsing="false" onAction="#atualizar" prefHeight="34.0" prefWidth="130.0" style="-fx-background-color: #0284c7; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-cursor: hand;" text="Atualizar Dados" />
-            <Button fx:id="btnInativar" mnemonicParsing="false" onAction="#inativarFinanciamento" prefHeight="34.0" prefWidth="150.0" style="-fx-background-color: #d97706; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-cursor: hand;" text="Inativar Contrato" />
-            <Button fx:id="btnLimpar" mnemonicParsing="false" onAction="#limpar" prefHeight="34.0" prefWidth="80.0" style="-fx-background-color: #64748b; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-cursor: hand;" text="Limpar" />
-        </HBox>
+                        <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Vigência - Início:* " GridPane.columnIndex="0" GridPane.rowIndex="5" />
+                        <DatePicker fx:id="dpDataInicio" maxWidth="1.7976931348623157E308" promptText="Data de início" GridPane.columnIndex="1" GridPane.rowIndex="5" />
 
-        <!-- Table View -->
-        <VBox spacing="6.0" VBox.vgrow="ALWAYS">
-            <Label style="-fx-font-weight: bold; -fx-text-fill: #1e293b; -fx-font-size: 14px;" text="Financiamentos Registrados:" />
-            <TableView fx:id="tabelaFinanciamentos" minHeight="200.0" prefHeight="240.0" style="-fx-background-radius: 6px; -fx-border-color: #e2e8f0; -fx-border-radius: 6px;" VBox.vgrow="ALWAYS">
-                <columns>
-                    <TableColumn fx:id="colProjeto" prefWidth="190.0" text="Projeto" />
-                    <TableColumn fx:id="colAgencia" prefWidth="110.0" text="Agência" />
-                    <TableColumn fx:id="colTipoFomento" prefWidth="140.0" text="Tipo de Fomento" />
-                    <TableColumn fx:id="colValorTotal" prefWidth="110.0" text="Valor Total" />
-                    <TableColumn fx:id="colSituacao" prefWidth="85.0" text="Situação" />
-                    <TableColumn fx:id="colDataInicio" prefWidth="90.0" text="Início Vigência" />
-                    <TableColumn fx:id="colDataFim" prefWidth="90.0" text="Fim Vigência" />
-                </columns>
-                <columnResizePolicy>
-                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-                </columnResizePolicy>
-            </TableView>
-        </VBox>
+                        <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Vigência - Término:* " GridPane.columnIndex="0" GridPane.rowIndex="6" />
+                        <DatePicker fx:id="dpVigencia" maxWidth="1.7976931348623157E308" promptText="Data limite da vigência" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                    </GridPane>
+
+                    <!-- Actions Contrato -->
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Button fx:id="btnSalvar" mnemonicParsing="false" onAction="#salvar" prefHeight="34.0" prefWidth="150.0" style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-cursor: hand;" text="Salvar Contrato" />
+                        <Button fx:id="btnAtualizar" mnemonicParsing="false" onAction="#atualizar" prefHeight="34.0" prefWidth="130.0" style="-fx-background-color: #0284c7; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-cursor: hand;" text="Atualizar Dados" />
+                        <Button fx:id="btnInativar" mnemonicParsing="false" onAction="#inativarContrato" prefHeight="34.0" prefWidth="150.0" style="-fx-background-color: #d97706; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-cursor: hand;" text="Inativar Contrato" />
+                        <Button fx:id="btnLimpar" mnemonicParsing="false" onAction="#limpar" prefHeight="34.0" prefWidth="80.0" style="-fx-background-color: #64748b; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-cursor: hand;" text="Limpar" />
+                    </HBox>
+
+                    <!-- Table View Contratos -->
+                    <VBox spacing="6.0" VBox.vgrow="ALWAYS">
+                        <Label style="-fx-font-weight: bold; -fx-text-fill: #1e293b; -fx-font-size: 14px;" text="Contratos Registrados (Tabela 'contrato'):" />
+                        <TableView fx:id="tabelaContratos" minHeight="180.0" prefHeight="220.0" style="-fx-background-radius: 6px; -fx-border-color: #e2e8f0; -fx-border-radius: 6px;" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colProjeto" prefWidth="180.0" text="Projeto" />
+                                <TableColumn fx:id="colAgencia" prefWidth="120.0" text="Agência" />
+                                <TableColumn fx:id="colTipoFomento" prefWidth="140.0" text="Tipo de Fomento" />
+                                <TableColumn fx:id="colValorTotal" prefWidth="110.0" text="Valor Total" />
+                                <TableColumn fx:id="colSituacao" prefWidth="85.0" text="Situação" />
+                                <TableColumn fx:id="colDataInicio" prefWidth="90.0" text="Início Vigência" />
+                                <TableColumn fx:id="colVigencia" prefWidth="90.0" text="Fim Vigência" />
+                            </columns>
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                            </columnResizePolicy>
+                        </TableView>
+                    </VBox>
+                </VBox>
+            </Tab>
+
+            <!-- ABA 2: CADASTRO DE AGÊNCIAS FINANCIADORAS -->
+            <Tab fx:id="tabAgencias" text=" Agências Financiadoras ">
+                <VBox spacing="14.0">
+                    <padding>
+                        <Insets bottom="14.0" left="14.0" right="14.0" top="14.0" />
+                    </padding>
+
+                    <!-- Form Grid Agência -->
+                    <GridPane hgap="12.0" style="-fx-background-color: #f8fafc; -fx-padding: 14px; -fx-background-radius: 8px; -fx-border-color: #e2e8f0; -fx-border-radius: 8px;" vgap="10.0">
+                        <columnConstraints>
+                            <ColumnConstraints halignment="RIGHT" minWidth="160.0" />
+                            <ColumnConstraints hgrow="ALWAYS" minWidth="260.0" />
+                        </columnConstraints>
+
+                        <Label style="-fx-font-weight: bold; -fx-text-fill: #0284c7;" text="CNPJ da Agência:* " GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                        <TextField fx:id="txtCnpjAgencia" promptText="Ex: 05232970000138 (14 dígitos)" style="-fx-background-radius: 4px;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                        <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Nome da Agência:* " GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                        <TextField fx:id="txtNomeAgencia" promptText="Ex: FAPES, CNPq, CAPES, FINEP" style="-fx-background-radius: 4px;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                        <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="Descrição Complementar: " GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                        <TextField fx:id="txtDescricaoAgencia" promptText="Ex: Fundação de Amparo à Pesquisa e Inovação do ES" style="-fx-background-radius: 4px;" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                    </GridPane>
+
+                    <!-- Actions Agência -->
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Button fx:id="btnSalvarAgencia" mnemonicParsing="false" onAction="#salvarAgencia" prefHeight="34.0" prefWidth="150.0" style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-cursor: hand;" text="Salvar Agência" />
+                        <Button fx:id="btnAtualizarAgencia" mnemonicParsing="false" onAction="#atualizarAgencia" prefHeight="34.0" prefWidth="130.0" style="-fx-background-color: #0284c7; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-cursor: hand;" text="Atualizar Agência" />
+                        <Button fx:id="btnLimparAgencia" mnemonicParsing="false" onAction="#limparAgencia" prefHeight="34.0" prefWidth="80.0" style="-fx-background-color: #64748b; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-cursor: hand;" text="Limpar" />
+                    </HBox>
+
+                    <!-- Table View Agências -->
+                    <VBox spacing="6.0" VBox.vgrow="ALWAYS">
+                        <Label style="-fx-font-weight: bold; -fx-text-fill: #1e293b; -fx-font-size: 14px;" text="Agências Cadastradas (Tabela 'agencia'):" />
+                        <TableView fx:id="tabelaAgencias" minHeight="180.0" prefHeight="220.0" style="-fx-background-radius: 6px; -fx-border-color: #e2e8f0; -fx-border-radius: 6px;" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colAgenciaCnpj" prefWidth="150.0" text="CNPJ" />
+                                <TableColumn fx:id="colAgenciaNome" prefWidth="200.0" text="Nome / Razão Social" />
+                                <TableColumn fx:id="colAgenciaDescricao" prefWidth="280.0" text="Descrição" />
+                            </columns>
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                            </columnResizePolicy>
+                        </TableView>
+                    </VBox>
+                </VBox>
+            </Tab>
+
+        </TabPane>
     </VBox>
 </ScrollPane>

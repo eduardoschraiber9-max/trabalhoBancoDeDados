@@ -1,6 +1,7 @@
 package com.trabalho.controller;
 
-import com.trabalho.model.Financiamento;
+import com.trabalho.model.Agencia;
+import com.trabalho.model.Contrato;
 import com.trabalho.model.Projeto;
 import com.trabalho.model.Usuario;
 import com.trabalho.service.DadosService;
@@ -9,23 +10,29 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 
 /**
- * Controlador para UC04 (Cadastrar Financiamento).
- * Atende regras RN-06 (Vigencia inicio/fim NOT NULL), RN-07 (max 1 financiamento por projeto),
- * e RN-09 (Inativacao sem exclusao fisica).
+ * Controlador de Gestão de Contratos de Fomento e Agências Financiadoras.
+ * Atende às Seções 8, 9.6 (Contrato) e 9.7 (Agência) do modelo de classes do SIGPesq.
+ * Exige o cadastro prévio de uma agência na tabela 'agencia' antes de registrar um contrato.
  */
 public class FinanciamentosController {
 
+    @FXML private TabPane tabPaneFinanciamento;
+    @FXML private Tab tabContratos;
+    @FXML private Tab tabAgencias;
+
+    // --- Componentes da Aba 1: Contratos ---
     @FXML private ComboBox<Projeto> cbProjeto;
+    @FXML private ComboBox<Agencia> cbAgencia;
     @FXML private ComboBox<String> cbSituacao;
-    @FXML private TextField txtAgencia;
     @FXML private ComboBox<String> cbTipoFomento;
     @FXML private TextField txtValorTotal;
     @FXML private DatePicker dpDataInicio;
-    @FXML private DatePicker dpDataFim;
+    @FXML private DatePicker dpVigencia;
 
     @FXML private Button btnSalvar;
     @FXML private Button btnAtualizar;
@@ -33,24 +40,36 @@ public class FinanciamentosController {
     @FXML private Button btnLimpar;
     @FXML private Label lblAvisoPerfil;
 
-    @FXML private TableView<Financiamento> tabelaFinanciamentos;
-    @FXML private TableColumn<Financiamento, String> colProjeto;
-    @FXML private TableColumn<Financiamento, String> colAgencia;
-    @FXML private TableColumn<Financiamento, String> colTipoFomento;
-    @FXML private TableColumn<Financiamento, String> colValorTotal;
-    @FXML private TableColumn<Financiamento, String> colSituacao;
-    @FXML private TableColumn<Financiamento, LocalDate> colDataInicio;
-    @FXML private TableColumn<Financiamento, LocalDate> colDataFim;
+    @FXML private TableView<Contrato> tabelaContratos;
+    @FXML private TableColumn<Contrato, String> colProjeto;
+    @FXML private TableColumn<Contrato, String> colAgencia;
+    @FXML private TableColumn<Contrato, String> colTipoFomento;
+    @FXML private TableColumn<Contrato, String> colValorTotal;
+    @FXML private TableColumn<Contrato, String> colSituacao;
+    @FXML private TableColumn<Contrato, LocalDate> colDataInicio;
+    @FXML private TableColumn<Contrato, LocalDate> colVigencia;
 
-    private Financiamento financiamentoSelecionado;
+    // --- Componentes da Aba 2: Agências ---
+    @FXML private TextField txtCnpjAgencia;
+    @FXML private TextField txtNomeAgencia;
+    @FXML private TextField txtDescricaoAgencia;
+
+    @FXML private Button btnSalvarAgencia;
+    @FXML private Button btnAtualizarAgencia;
+    @FXML private Button btnLimparAgencia;
+
+    @FXML private TableView<Agencia> tabelaAgencias;
+    @FXML private TableColumn<Agencia, String> colAgenciaCnpj;
+    @FXML private TableColumn<Agencia, String> colAgenciaNome;
+    @FXML private TableColumn<Agencia, String> colAgenciaDescricao;
+
+    private Contrato contratoSelecionado;
+    private Agencia agenciaSelecionada;
 
     @FXML
     public void initialize() {
-        cbSituacao.setItems(FXCollections.observableArrayList(
-                "Ativo",
-                "Inativo"
-        ));
-
+        // Inicialização dos combos de Contrato
+        cbSituacao.setItems(FXCollections.observableArrayList("Ativo", "Inativo"));
         cbTipoFomento.setItems(FXCollections.observableArrayList(
                 "Edital Universal",
                 "Auxílio à Pesquisa",
@@ -62,35 +81,51 @@ public class FinanciamentosController {
         ));
 
         cbProjeto.setItems(DadosService.getInstance().getProjetos());
+        cbAgencia.setItems(DadosService.getInstance().getAgencias());
 
+        // Colunas da Tabela de Contratos
         colProjeto.setCellValueFactory(new PropertyValueFactory<>("tituloProjeto"));
-        colAgencia.setCellValueFactory(new PropertyValueFactory<>("agencia"));
-        colTipoFomento.setCellValueFactory(new PropertyValueFactory<>("tipoFomento"));
+        colAgencia.setCellValueFactory(new PropertyValueFactory<>("nomeAgencia"));
+        colTipoFomento.setCellValueFactory(new PropertyValueFactory<>("tipo"));
         colValorTotal.setCellValueFactory(new PropertyValueFactory<>("valorTotal"));
         colSituacao.setCellValueFactory(new PropertyValueFactory<>("situacao"));
         colDataInicio.setCellValueFactory(new PropertyValueFactory<>("dataInicio"));
-        colDataFim.setCellValueFactory(new PropertyValueFactory<>("dataFim"));
+        colVigencia.setCellValueFactory(new PropertyValueFactory<>("vigencia"));
 
-        tabelaFinanciamentos.setItems(DadosService.getInstance().getFinanciamentos());
+        tabelaContratos.setItems(DadosService.getInstance().getContratos());
 
-        tabelaFinanciamentos.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
+        tabelaContratos.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
             if (newSel != null) {
-                selecionarItem(newSel);
+                selecionarContrato(newSel);
             }
         });
 
-        // Alterna obrigatoriedade/campos se usuario escolher Inativo
+        // Colunas da Tabela de Agências
+        colAgenciaCnpj.setCellValueFactory(new PropertyValueFactory<>("cnpjAgencia"));
+        colAgenciaNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
+        colAgenciaDescricao.setCellValueFactory(new PropertyValueFactory<>("descricao"));
+
+        tabelaAgencias.setItems(DadosService.getInstance().getAgencias());
+
+        tabelaAgencias.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
+            if (newSel != null) {
+                selecionarAgencia(newSel);
+            }
+        });
+
+        // Se o usuário selecionar Inativo no contrato, desabilita campos financeiros
         cbSituacao.valueProperty().addListener((obs, oldV, newV) -> {
             boolean ativo = "Ativo".equalsIgnoreCase(newV);
-            txtAgencia.setDisable(!ativo && financiamentoSelecionado == null);
-            cbTipoFomento.setDisable(!ativo && financiamentoSelecionado == null);
-            txtValorTotal.setDisable(!ativo && financiamentoSelecionado == null);
-            dpDataInicio.setDisable(!ativo && financiamentoSelecionado == null);
-            dpDataFim.setDisable(!ativo && financiamentoSelecionado == null);
+            cbAgencia.setDisable(!ativo && contratoSelecionado == null);
+            cbTipoFomento.setDisable(!ativo && contratoSelecionado == null);
+            txtValorTotal.setDisable(!ativo && contratoSelecionado == null);
+            dpDataInicio.setDisable(!ativo && contratoSelecionado == null);
+            dpVigencia.setDisable(!ativo && contratoSelecionado == null);
         });
 
         verificarPermissaoUsuario();
         limpar();
+        limparAgencia();
     }
 
     private void verificarPermissaoUsuario() {
@@ -99,6 +134,8 @@ public class FinanciamentosController {
             btnSalvar.setDisable(true);
             btnAtualizar.setDisable(true);
             btnInativar.setDisable(true);
+            btnSalvarAgencia.setDisable(true);
+            btnAtualizarAgencia.setDisable(true);
             lblAvisoPerfil.setText("Perfil Gestor Administrativo: Apenas consulta permitida (AT02).");
             lblAvisoPerfil.setVisible(true);
         } else {
@@ -106,165 +143,179 @@ public class FinanciamentosController {
         }
     }
 
-    private void selecionarItem(Financiamento f) {
-        financiamentoSelecionado = f;
+    @FXML
+    public void irParaCadastroAgencia() {
+        if (tabPaneFinanciamento != null && tabAgencias != null) {
+            tabPaneFinanciamento.getSelectionModel().select(tabAgencias);
+        }
+    }
+
+    // ==========================================
+    // OPERAÇÕES DE CONTRATO (Seção 8 e 9.6)
+    // ==========================================
+
+    private void selecionarContrato(Contrato c) {
+        contratoSelecionado = c;
 
         for (Projeto p : cbProjeto.getItems()) {
-            if (p.getIdProjeto() == f.getIdProjeto()) {
+            if (p.getIdProjeto() == c.getIdProjeto()) {
                 cbProjeto.setValue(p);
                 break;
             }
         }
 
-        cbSituacao.setValue(f.getSituacao());
-        txtAgencia.setText(f.getAgencia());
-        cbTipoFomento.setValue(f.getTipoFomento());
-        txtValorTotal.setText(f.getValorTotal());
-        dpDataInicio.setValue(f.getDataInicio());
-        dpDataFim.setValue(f.getDataFim());
+        for (Agencia a : cbAgencia.getItems()) {
+            if (a.getCnpjAgencia() != null && a.getCnpjAgencia().equals(c.getCnpjAgencia())) {
+                cbAgencia.setValue(a);
+                break;
+            }
+        }
+
+        cbSituacao.setValue(c.getSituacao());
+        cbTipoFomento.setValue(c.getTipo());
+        txtValorTotal.setText(c.getValor() != null ? c.getValor().toPlainString() : "");
+        dpDataInicio.setValue(c.getDataInicio());
+        dpVigencia.setValue(c.getVigencia());
 
         Usuario user = DadosService.getInstance().getUsuarioLogado();
         boolean podeEditar = (user == null || user.isCoordenador());
         btnAtualizar.setDisable(!podeEditar);
-        btnInativar.setDisable(!podeEditar || "Inativo".equalsIgnoreCase(f.getSituacao()));
+        btnInativar.setDisable(!podeEditar || "Inativo".equalsIgnoreCase(c.getSituacao()));
         btnSalvar.setDisable(true);
     }
 
-    /**
-     * UC04: Cadastrar Financiamento
-     */
     @FXML
     public void salvar() {
         Usuario user = DadosService.getInstance().getUsuarioLogado();
         if (user != null && user.isGestorAdministrativo()) {
-            exibirMensagem(Alert.AlertType.WARNING, "Acesso Negado", "Apenas Coordenadores podem registrar financiamentos.");
+            exibirMensagem(Alert.AlertType.WARNING, "Acesso Negado", "Apenas Coordenadores podem registrar contratos.");
             return;
         }
 
         Projeto proj = cbProjeto.getValue();
         if (proj == null) {
-            exibirMensagem(Alert.AlertType.WARNING, "Validação", "Selecione o projeto que receberá o financiamento.");
+            exibirMensagem(Alert.AlertType.WARNING, "Validação", "Selecione o projeto que receberá o fomento.");
+            return;
+        }
+
+        // REGRA DE NEGÓCIO: Agência financiadora obrigatória e previamente cadastrada
+        Agencia agencia = cbAgencia.getValue();
+        if (agencia == null) {
+            exibirMensagem(Alert.AlertType.WARNING, "Agência Obrigatória",
+                    "É obrigatório selecionar uma Agência Financiadora previamente cadastrada na tabela 'agencia'.\n" +
+                    "Caso a agência ainda não esteja cadastrada, acesse a aba 'Agências Financiadoras' para cadastrá-la primeiro.");
             return;
         }
 
         String situacao = cbSituacao.getValue() != null ? cbSituacao.getValue() : "Ativo";
 
-        // RN-07 / Excecao 3a: Excedente de contratos (Max 1 financiamento por projeto)
-        Financiamento existente = DadosService.getInstance().buscarFinanciamentoPorProjeto(proj.getIdProjeto());
-        if (existente != null && "Ativo".equalsIgnoreCase(existente.getSituacao()) && "Ativo".equalsIgnoreCase(situacao)) {
-            exibirMensagem(Alert.AlertType.ERROR, "Excedente de Contratos (RN-07)",
-                    "O projeto selecionado já possui um financiamento ativo! Um projeto pode ter, no máximo, 1 financiamento associado.");
-            return;
+        if ("Ativo".equalsIgnoreCase(situacao)) {
+            if (!validarCamposContratoAtivo()) return;
         }
 
-        // Se inativo, nao exige dados financeiros (UC04 Fluxo Alternativo 2a)
-        if ("Inativo".equalsIgnoreCase(situacao)) {
-            Financiamento inativo = new Financiamento(proj.getIdProjeto(), "Nenhum", "Sem fomento", "0,00", LocalDate.now(), LocalDate.now(), "Inativo");
-            if (!inativo.cadastrarFinanciamento()) {
-                exibirMensagem(Alert.AlertType.ERROR, "Erro", "Não foi possível registrar o financiamento no banco de dados.");
-                return;
-            }
-            tabelaFinanciamentos.refresh();
-            limpar();
-            exibirMensagem(Alert.AlertType.INFORMATION, "Sucesso", "Projeto registrado como sem financiamento (Inativo).");
-            return;
-        }
+        BigDecimal valor = converterValor(txtValorTotal.getText());
+        LocalDate vigencia = dpVigencia.getValue() != null ? dpVigencia.getValue() : LocalDate.now().plusYears(1);
+        LocalDate inicio = dpDataInicio.getValue() != null ? dpDataInicio.getValue() : LocalDate.now();
 
-        // Se ativo, valida campos obrigatorios
-        if (!validarCamposAtivos()) return;
-
-        Financiamento novo = new Financiamento(
+        Contrato novo = new Contrato(
+                0,
+                agencia.getCnpjAgencia(),
+                cbTipoFomento.getValue() != null ? cbTipoFomento.getValue() : "Outros",
+                valor,
+                vigencia,
                 proj.getIdProjeto(),
-                txtAgencia.getText().trim(),
-                cbTipoFomento.getValue(),
-                txtValorTotal.getText().trim(),
-                dpDataInicio.getValue(),
-                dpDataFim.getValue(),
-                "Ativo"
+                inicio,
+                situacao
         );
 
-        if (!novo.cadastrarFinanciamento()) {
-            exibirMensagem(Alert.AlertType.ERROR, "Erro", "Não foi possível salvar o financiamento no banco de dados.");
+        try {
+            if (!novo.cadastrarContrato()) {
+                exibirMensagem(Alert.AlertType.ERROR, "Erro", "Não foi possível salvar o contrato no banco de dados.");
+                return;
+            }
+        } catch (IllegalStateException e) {
+            exibirMensagem(Alert.AlertType.ERROR, "Regra de Negócio Violada", e.getMessage());
             return;
         }
-        tabelaFinanciamentos.refresh();
+
+        tabelaContratos.refresh();
         limpar();
-        exibirMensagem(Alert.AlertType.INFORMATION, "Sucesso", "Financiamento cadastrado com sucesso (UC04)!");
+        exibirMensagem(Alert.AlertType.INFORMATION, "Sucesso", "Contrato de fomento cadastrado com sucesso!");
     }
 
-    /**
-     * Atualizar dados do Financiamento
-     */
     @FXML
     public void atualizar() {
-        if (financiamentoSelecionado == null) {
-            exibirMensagem(Alert.AlertType.WARNING, "Atenção", "Selecione um financiamento na tabela para atualizar.");
+        if (contratoSelecionado == null) {
+            exibirMensagem(Alert.AlertType.WARNING, "Atenção", "Selecione um contrato na tabela para atualizar.");
+            return;
+        }
+
+        Agencia agencia = cbAgencia.getValue();
+        if (agencia == null) {
+            exibirMensagem(Alert.AlertType.WARNING, "Validação", "Selecione uma agência financiadora cadastrada.");
             return;
         }
 
         if ("Ativo".equalsIgnoreCase(cbSituacao.getValue())) {
-            if (!validarCamposAtivos()) return;
+            if (!validarCamposContratoAtivo()) return;
         }
 
-        financiamentoSelecionado.atualizarFinanciamento(
-                txtAgencia.getText().trim(),
-                cbTipoFomento.getValue(),
-                txtValorTotal.getText().trim(),
-                dpDataInicio.getValue(),
-                dpDataFim.getValue(),
-                cbSituacao.getValue()
-        );
+        contratoSelecionado.setCnpjAgencia(agencia.getCnpjAgencia());
+        contratoSelecionado.setTipo(cbTipoFomento.getValue());
+        contratoSelecionado.setValor(converterValor(txtValorTotal.getText()));
+        contratoSelecionado.setDataInicio(dpDataInicio.getValue());
+        contratoSelecionado.setVigencia(dpVigencia.getValue());
+        contratoSelecionado.setSituacao(cbSituacao.getValue());
 
-            if (!DadosService.getInstance().salvarFinanciamento(financiamentoSelecionado)) {
-                exibirMensagem(Alert.AlertType.ERROR, "Erro", "Não foi possível atualizar o financiamento no banco de dados.");
+        try {
+            if (!DadosService.getInstance().salvarContrato(contratoSelecionado)) {
+                exibirMensagem(Alert.AlertType.ERROR, "Erro", "Não foi possível atualizar o contrato no banco de dados.");
                 return;
             }
+        } catch (IllegalStateException e) {
+            exibirMensagem(Alert.AlertType.ERROR, "Regra de Negócio", e.getMessage());
+            return;
+        }
 
-        tabelaFinanciamentos.refresh();
+        tabelaContratos.refresh();
         limpar();
-        exibirMensagem(Alert.AlertType.INFORMATION, "Sucesso", "Dados do financiamento atualizados!");
+        exibirMensagem(Alert.AlertType.INFORMATION, "Sucesso", "Dados do contrato atualizados com sucesso!");
     }
 
-    /**
-     * RN-09 & UC04: Inativar Financiamento (sem exclusao fisica)
-     */
     @FXML
-    public void inativarFinanciamento() {
-        if (financiamentoSelecionado == null) {
-            exibirMensagem(Alert.AlertType.WARNING, "Atenção", "Selecione um financiamento para inativar.");
+    public void inativarContrato() {
+        if (contratoSelecionado == null) {
+            exibirMensagem(Alert.AlertType.WARNING, "Atenção", "Selecione um contrato para inativar.");
             return;
         }
 
         Alert confirmacao = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmacao.setTitle("Inativar Financiamento (RN-09)");
+        confirmacao.setTitle("Inativar Contrato");
         confirmacao.setHeaderText(null);
-        confirmacao.setContentText("Deseja realmente inativar o financiamento da agência " +
-                financiamentoSelecionado.getAgencia() + " para o projeto \"" + financiamentoSelecionado.getTituloProjeto() + "\"?");
+        confirmacao.setContentText("Deseja realmente inativar o contrato de fomento da agência " +
+                contratoSelecionado.getNomeAgencia() + " para o projeto \"" + contratoSelecionado.getTituloProjeto() + "\"?");
 
         Optional<ButtonType> resposta = confirmacao.showAndWait();
         if (resposta.isPresent() && resposta.get() == ButtonType.OK) {
-            financiamentoSelecionado.inativarFinanciamento();
-            if (!DadosService.getInstance().salvarFinanciamento(financiamentoSelecionado)) {
-                exibirMensagem(Alert.AlertType.ERROR, "Erro", "Não foi possível inativar o financiamento no banco de dados.");
-                return;
-            }
-            tabelaFinanciamentos.refresh();
+            contratoSelecionado.setSituacao("Inativo");
+            DadosService.getInstance().salvarContrato(contratoSelecionado);
+            tabelaContratos.refresh();
             limpar();
-            exibirMensagem(Alert.AlertType.INFORMATION, "Sucesso", "Financiamento inativado no sistema mantendo o registro (RN-09)!");
+            exibirMensagem(Alert.AlertType.INFORMATION, "Sucesso", "Contrato marcado como inativo sem exclusão física (RN-09)!");
         }
     }
 
     @FXML
     public void limpar() {
-        financiamentoSelecionado = null;
+        contratoSelecionado = null;
         cbProjeto.setValue(null);
+        cbAgencia.setValue(null);
         cbSituacao.setValue("Ativo");
-        txtAgencia.clear();
         cbTipoFomento.setValue(null);
         txtValorTotal.clear();
         dpDataInicio.setValue(LocalDate.now());
-        dpDataFim.setValue(LocalDate.now().plusYears(1));
-        tabelaFinanciamentos.getSelectionModel().clearSelection();
+        dpVigencia.setValue(LocalDate.now().plusYears(1));
+        tabelaContratos.getSelectionModel().clearSelection();
 
         Usuario user = DadosService.getInstance().getUsuarioLogado();
         boolean podeEditar = (user == null || user.isCoordenador());
@@ -273,14 +324,9 @@ public class FinanciamentosController {
         btnInativar.setDisable(true);
     }
 
-    private boolean validarCamposAtivos() {
-        if (txtAgencia.getText().trim().isEmpty()) {
-            exibirMensagem(Alert.AlertType.WARNING, "Validação", "A Agência Financiadora é obrigatória.");
-            return false;
-        }
-
+    private boolean validarCamposContratoAtivo() {
         if (cbTipoFomento.getValue() == null) {
-            exibirMensagem(Alert.AlertType.WARNING, "Validação", "Selecione o Tipo de Fomento.");
+            exibirMensagem(Alert.AlertType.WARNING, "Validação", "Selecione a Modalidade / Tipo de Fomento.");
             return false;
         }
 
@@ -289,19 +335,125 @@ public class FinanciamentosController {
             return false;
         }
 
-        // RN-06 / Excecao 4a: As datas de inicio e termino sao obrigatorias (NOT NULL)
-        if (dpDataInicio.getValue() == null || dpDataFim.getValue() == null) {
+        if (dpDataInicio.getValue() == null || dpVigencia.getValue() == null) {
             exibirMensagem(Alert.AlertType.ERROR, "Erro de Validação (RN-06)",
-                    "As datas de início e término da vigência são estritamente obrigatórias para contratos ativos.");
+                    "As datas de início e término da vigência são estritamente obrigatórias.");
             return false;
         }
 
-        if (dpDataFim.getValue().isBefore(dpDataInicio.getValue())) {
-            exibirMensagem(Alert.AlertType.ERROR, "Erro de Validação", "A data final de vigência não pode ser anterior à data de início.");
+        if (dpVigencia.getValue().isBefore(dpDataInicio.getValue())) {
+            exibirMensagem(Alert.AlertType.ERROR, "Erro de Validação", "A data limite de vigência não pode ser anterior ao início.");
             return false;
         }
 
         return true;
+    }
+
+    // ==========================================
+    // OPERAÇÕES DE AGÊNCIA (Seção 8 e 9.7)
+    // ==========================================
+
+    private void selecionarAgencia(Agencia a) {
+        agenciaSelecionada = a;
+        txtCnpjAgencia.setText(a.getCnpjAgencia());
+        txtNomeAgencia.setText(a.getNome());
+        txtDescricaoAgencia.setText(a.getDescricao() != null ? a.getDescricao() : "");
+
+        Usuario user = DadosService.getInstance().getUsuarioLogado();
+        boolean podeEditar = (user == null || user.isCoordenador());
+        btnAtualizarAgencia.setDisable(!podeEditar);
+        btnSalvarAgencia.setDisable(true);
+        txtCnpjAgencia.setDisable(true); // PK não editável
+    }
+
+    @FXML
+    public void salvarAgencia() {
+        Usuario user = DadosService.getInstance().getUsuarioLogado();
+        if (user != null && user.isGestorAdministrativo()) {
+            exibirMensagem(Alert.AlertType.WARNING, "Acesso Negado", "Apenas Coordenadores podem registrar agências.");
+            return;
+        }
+
+        String cnpj = txtCnpjAgencia.getText().trim().replaceAll("\\D", "");
+        String nome = txtNomeAgencia.getText().trim();
+        String desc = txtDescricaoAgencia.getText().trim();
+
+        if (cnpj.isEmpty() || cnpj.length() != 14) {
+            exibirMensagem(Alert.AlertType.WARNING, "Validação", "O CNPJ da Agência é obrigatório e deve conter exatamente 14 dígitos.");
+            return;
+        }
+
+        if (nome.isEmpty()) {
+            exibirMensagem(Alert.AlertType.WARNING, "Validação", "O Nome / Razão Social da Agência é obrigatório.");
+            return;
+        }
+
+        if (DadosService.getInstance().buscarAgenciaPorCnpj(cnpj) != null) {
+            exibirMensagem(Alert.AlertType.ERROR, "CNPJ Já Cadastrado", "Já existe uma agência cadastrada com este CNPJ.");
+            return;
+        }
+
+        Agencia nova = new Agencia(cnpj, nome, desc);
+        if (!nova.cadastrarAgencia()) {
+            exibirMensagem(Alert.AlertType.ERROR, "Erro", "Não foi possível cadastrar a agência no banco de dados.");
+            return;
+        }
+
+        tabelaAgencias.refresh();
+        cbAgencia.setItems(DadosService.getInstance().getAgencias());
+        cbAgencia.setValue(nova);
+        limparAgencia();
+        exibirMensagem(Alert.AlertType.INFORMATION, "Sucesso", "Agência de fomento cadastrada com sucesso na tabela 'agencia'!");
+    }
+
+    @FXML
+    public void atualizarAgencia() {
+        if (agenciaSelecionada == null) {
+            exibirMensagem(Alert.AlertType.WARNING, "Atenção", "Selecione uma agência na tabela para atualizar.");
+            return;
+        }
+
+        String nome = txtNomeAgencia.getText().trim();
+        String desc = txtDescricaoAgencia.getText().trim();
+
+        if (nome.isEmpty()) {
+            exibirMensagem(Alert.AlertType.WARNING, "Validação", "O Nome / Razão Social da Agência é obrigatório.");
+            return;
+        }
+
+        agenciaSelecionada.atualizarAgencia(nome, desc);
+        tabelaAgencias.refresh();
+        cbAgencia.setItems(DadosService.getInstance().getAgencias());
+        limparAgencia();
+        exibirMensagem(Alert.AlertType.INFORMATION, "Sucesso", "Dados da agência atualizados com sucesso!");
+    }
+
+    @FXML
+    public void limparAgencia() {
+        agenciaSelecionada = null;
+        txtCnpjAgencia.clear();
+        txtCnpjAgencia.setDisable(false);
+        txtNomeAgencia.clear();
+        txtDescricaoAgencia.clear();
+        tabelaAgencias.getSelectionModel().clearSelection();
+
+        Usuario user = DadosService.getInstance().getUsuarioLogado();
+        boolean podeEditar = (user == null || user.isCoordenador());
+        btnSalvarAgencia.setDisable(!podeEditar);
+        btnAtualizarAgencia.setDisable(true);
+    }
+
+    private BigDecimal converterValor(String valor) {
+        if (valor == null || valor.trim().isEmpty()) return BigDecimal.ZERO;
+        String normalizado = valor.trim().replace("R$", "").replace(" ", "");
+        if (normalizado.contains(",")) {
+            normalizado = normalizado.replace(".", "").replace(',', '.');
+        }
+        try {
+            return new BigDecimal(normalizado);
+        } catch (Exception e) {
+            return BigDecimal.ZERO;
+        }
     }
 
     private void exibirMensagem(Alert.AlertType tipo, String titulo, String mensagem) {

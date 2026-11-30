@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS usuario (
     cpf CHAR(11) NOT NULL,
     nome VARCHAR(150) NOT NULL,
     email_institucional VARCHAR(254) NOT NULL,
-    nivel_acesso ENUM('Coordenador de Projeto', 'Gestor Administrativo') NOT NULL,
+    nivel_acesso VARCHAR(50) NOT NULL,
     senha VARCHAR(255) NOT NULL,
     PRIMARY KEY (cpf),
     UNIQUE KEY uk_usuario_email (email_institucional)
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS participante (
     cpf_colaborador CHAR(11) NOT NULL,
     nome VARCHAR(150) NOT NULL,
     email VARCHAR(254) NOT NULL,
-    tipo ENUM('Docente', 'Discente', 'Técnico-Administrativo') NOT NULL,
+    tipo VARCHAR(50) NOT NULL,
     PRIMARY KEY (cpf_colaborador),
     UNIQUE KEY uk_participante_email (email)
 ) ENGINE = InnoDB;
@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS projeto (
     descricao TEXT,
     data_inicio DATE NOT NULL,
     data_termino DATE,
-    situacao ENUM('Em andamento', 'Concluído', 'Cancelado') NOT NULL DEFAULT 'Em andamento',
+    situacao VARCHAR(20) NOT NULL DEFAULT 'Em andamento',
     PRIMARY KEY (id_projeto),
     KEY idx_projeto_coordenador (cpf_coordenador),
     CONSTRAINT fk_projeto_coordenador
@@ -63,20 +63,31 @@ CREATE TABLE IF NOT EXISTS historico_proj (
         CHECK (data_fim IS NULL OR data_fim >= data_inicio)
 ) ENGINE = InnoDB;
 
-CREATE TABLE IF NOT EXISTS financiamento (
+CREATE TABLE IF NOT EXISTS agencia (
+    cnpj_agencia CHAR(14) NOT NULL,
+    nome VARCHAR(150) NOT NULL,
+    descricao VARCHAR(255),
+    PRIMARY KEY (cnpj_agencia)
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS contrato (
+    id_contrato INT NOT NULL AUTO_INCREMENT,
+    cnpj_agencia CHAR(14) NOT NULL,
+    tipo VARCHAR(100) NOT NULL,
+    valor DECIMAL(12, 2) NOT NULL,
+    vigencia DATE NOT NULL,
     id_projeto INT NOT NULL,
-    agencia VARCHAR(120) NOT NULL,
-    tipo_fomento VARCHAR(120) NOT NULL,
-    valor_fomento DECIMAL(12, 2) NOT NULL,
-    data_inicio DATE NOT NULL,
-    data_fim DATE NOT NULL,
-    situacao ENUM('Ativo', 'Inativo') NOT NULL DEFAULT 'Ativo',
-    PRIMARY KEY (id_projeto),
-    CONSTRAINT fk_financiamento_projeto
+    PRIMARY KEY (id_contrato),
+    KEY idx_contrato_agencia (cnpj_agencia),
+    KEY idx_contrato_projeto (id_projeto),
+    CONSTRAINT fk_contrato_agencia
+        FOREIGN KEY (cnpj_agencia) REFERENCES agencia (cnpj_agencia)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_contrato_projeto
         FOREIGN KEY (id_projeto) REFERENCES projeto (id_projeto)
         ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT chk_financiamento_valor CHECK (valor_fomento >= 0),
-    CONSTRAINT chk_financiamento_datas CHECK (data_fim >= data_inicio)
+    CONSTRAINT chk_contrato_valor
+        CHECK (valor >= 0)
 ) ENGINE = InnoDB;
 
 CREATE TABLE IF NOT EXISTS producao (
@@ -106,6 +117,14 @@ CREATE TABLE IF NOT EXISTS autoria (
         ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE = InnoDB;
 
-INSERT INTO usuario (cpf, nome, email_institucional, nivel_acesso, senha)  VALUES
+INSERT INTO agencia (cnpj_agencia, nome, descricao) VALUES
+    ('05232970000138', 'FAPES', 'Fundação de Amparo à Pesquisa e Inovação do Espírito Santo'),
+    ('33654831000136', 'CNPq', 'Conselho Nacional de Desenvolvimento Científico e Tecnológico'),
+    ('00889834000108', 'CAPES', 'Coordenação de Aperfeiçoamento de Pessoal de Nível Superior'),
+    ('33749086000109', 'FINEP', 'Financiadora de Estudos e Projetos')
+ON DUPLICATE KEY UPDATE nome = VALUES(nome);
+
+INSERT INTO usuario (cpf, nome, email_institucional, nivel_acesso, senha) VALUES
     ('12345678901', 'Carlos Eduardo Moronari', 'carlos.eduardo@ufes.br', 'Coordenador de Projeto', '123456'),
-    ('10987654321', 'Gestor Administrativo', 'gestor@ufes.br', 'Gestor Administrativo', '123456');
+    ('10987654321', 'Gestor Administrativo', 'gestor@ufes.br', 'Gestor Administrativo', '123456')
+ON DUPLICATE KEY UPDATE nome = VALUES(nome);

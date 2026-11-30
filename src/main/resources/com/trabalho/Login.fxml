@@ -40,7 +40,6 @@
 
     <Separator maxWidth="320.0" style="-fx-opacity: 0.5;" />
 
-    <!-- Form Inputs -->
     <VBox maxWidth="320.0" spacing="4.0">
         <Label style="-fx-font-weight: bold; -fx-text-fill: #334155;" text="E-mail Institucional:" />
         <TextField fx:id="txtEmail" prefHeight="38.0" promptText="exemplo@ufes.br" style="-fx-background-radius: 6px; -fx-border-color: #cbd5e1; -fx-border-radius: 6px; -fx-padding: 8px;" />
@@ -55,7 +54,6 @@
 
     <Button maxWidth="320.0" mnemonicParsing="false" onAction="#fazerLogin" prefHeight="40.0" style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 6px; -fx-cursor: hand;" text="Entrar no Sistema" />
 
-    <!-- Demo Profiles Quick Select -->
     <VBox alignment="CENTER" maxWidth="320.0" spacing="2.0" style="-fx-background-color: #f1f5f9; -fx-padding: 8px; -fx-background-radius: 6px; -fx-border-color: #e2e8f0; -fx-border-radius: 6px;">
         <Label style="-fx-font-size: 11px; -fx-text-fill: #64748b; -fx-font-weight: bold;" text="Perfis de Acesso Rápidos (Demo):" />
         <HBox alignment="CENTER" spacing="12.0">
